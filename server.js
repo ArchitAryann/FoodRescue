@@ -1,81 +1,35 @@
 require("dotenv").config();
 const express = require("express");
 const path = require("path");
+const aiRoutes = require("./backend/routes/ai.routes");
 
 const app = express();
-app.use(express.json({ limit: "20mb" }));          // photos can be large
-app.use(express.static(path.join(__dirname, "public"))); // only public/ is exposed
 
-const MODEL = "gemini-4-hydrogen"; // update if AI Studio shows a newer free Flash model
-const API_URL =
-  `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+// Limit JSON payloads to accommodate base64-encoded images up to 8 MB
+app.use(express.json({ limit: "12mb" }));
+app.use(express.static(path.join(__dirname, "Public"))); // only Public/ is exposed
 
-async function callGemini(body) {
-  const res = await fetch(API_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": process.env.GEMINI_API_KEY,
-    },
-    body: JSON.stringify(body),
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(JSON.stringify(data));
-  return data.candidates[0].content.parts[0].text;
-}
+// API routes
+app.use("/api", aiRoutes);
 
-// ---------- CHATBOT ----------
-app.post("/api/chat", async (req, res) => {
-  try {
-    const contents = req.body.messages.map((m) => ({
-      role: m.role === "assistant" ? "model" : "user",
-      parts: [{ text: m.content }],
-    }));
-
-    const reply = await callGemini({
-      systemInstruction: {
-        parts: [{
-          text: `You are the FoodRescue assistant. FoodRescue connects restaurants
-(who post surplus food), NGOs (who claim it) and volunteers (who pick it up and
-confirm collection). Answer questions about how the platform works, food safety
-basics for donation, and how to use each dashboard. Keep answers short and friendly.
-If you don't know something, say so.`,
-        }],
-      },
-      contents,
+// Handle oversized payload errors cleanly with JSON instead of HTML stack traces
+app.use((err, req, res, next) => {
+  if (err && err.type === "entity.too.large") {
+    return res.status(413).json({
+      error: "IMAGE_TOO_LARGE",
+      message: "Image exceeds the 8 MB size limit. Please upload a smaller photograph.",
+      name: "",
+      category: "Other",
     });
-    res.json({ reply });
-  } catch (err) {
-    console.error("Chat error:", err.message);
-    res.status(500).json({ reply: "Sorry, I couldn't answer that right now." });
   }
+  if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+    return res.status(400).json({
+      error: "INVALID_JSON",
+      message: "Malformed request payload.",
+    });
+  }
+  next(err);
 });
 
-// ---------- IMAGE RECOGNITION ----------
-const CATEGORIES = ["Cooked meal", "Bakery", "Fruits & vegetables",
-                    "Dairy", "Snacks", "Beverages", "Other"];
-
-app.post("/api/analyze-image", async (req, res) => {
-  try {
-    const text = await callGemini({
-      contents: [{
-        parts: [
-          { inline_data: { mime_type: req.body.mediaType, data: req.body.image } },
-          { text: `Identify the food in this photo. Reply with JSON like:
-{"name": "Vegetable Biryani", "category": "Cooked meal"}
-category must be exactly one of: ${CATEGORIES.join(", ")}.` },
-        ],
-      }],
-      generationConfig: { responseMimeType: "application/json" },
-    });
-
-    const result = JSON.parse(text);
-    if (!CATEGORIES.includes(result.category)) result.category = "Other";
-    res.json(result);
-  } catch (err) {
-    console.error("Image error:", err.message);
-    res.status(500).json({ name: "", category: "Other" });
-  }
-});
-
-app.listen(3000, () => console.log("Running on http://localhost:3000"));
+const PORT = Number(process.env.PORT) || 3000;
+app.listen(PORT, "0.0.0.0", () => console.log(`Running on http://0.0.0.0:${PORT}`));

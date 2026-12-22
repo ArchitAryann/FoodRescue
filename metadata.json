@@ -1,0 +1,7 @@
+{
+  "name": "FoodRescue",
+  "description": "Connecting restaurants, NGOs, and volunteers to reduce food waste and feed communities.",
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

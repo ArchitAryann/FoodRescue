@@ -1,0 +1,18 @@
+{
+  "name": "foodrescue",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Connecting restaurants, NGOs, and volunteers to reduce food waste and feed communities.",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check backend/services/gemini.service.js && node --check backend/services/foodRecognition.service.js && node --check backend/controllers/ai.controller.js && node --check backend/routes/ai.routes.js && node --check Public/script.js && node --check Public/foodScanner.js && node --check Public/chatbot.js",
+    "lint": "node --check server.js && node --check backend/services/gemini.service.js && node --check backend/services/foodRecognition.service.js && node --check backend/controllers/ai.controller.js && node --check backend/routes/ai.routes.js && node --check Public/script.js && node --check Public/foodScanner.js && node --check Public/chatbot.js"
+  },
+  "dependencies": {
+    "@google/genai": "^2.4.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2"
+  }
+}

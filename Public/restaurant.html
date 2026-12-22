@@ -1,8 +1,9 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FoodRescue - Restaurant Dashboard</title>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -34,21 +35,211 @@
         </p>
 
 
+        <!-- AI Food Scanner Section -->
+        <div class="dashboard-card scanner-card" id="aiScannerCard">
+
+            <div class="scanner-header">
+                <div>
+                    <h2>✨ AI Food Scanner</h2>
+                    <p class="scanner-subtitle">
+                        Upload or capture a photo of your surplus food to automatically identify items, category, and a short description. You can review and edit all suggestions before posting.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Upload Zone (hidden when image preview is active) -->
+            <div class="upload-dropzone" id="scannerDropzone" tabindex="0" role="button" aria-label="Upload food photograph">
+                <div class="upload-icon" aria-hidden="true">📷</div>
+                <p class="upload-title">Drag and drop your food photo here</p>
+                <p class="upload-formats">Supported formats: JPEG, JPG, PNG, WEBP &bull; Max size: 8 MB</p>
+
+                <div class="upload-actions">
+                    <button type="button" class="scanner-btn" id="browsePhotoBtn">
+                        📁 Browse Files
+                    </button>
+                    <button type="button" class="secondary-button scanner-btn" id="capturePhotoBtn">
+                        📸 Take Photo
+                    </button>
+                </div>
+
+                <!-- Hidden file inputs -->
+                <input
+                    type="file"
+                    id="foodPhoto"
+                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                    hidden
+                >
+                <input
+                    type="file"
+                    id="foodPhotoCamera"
+                    accept="image/jpeg,image/png,image/webp"
+                    capture="environment"
+                    hidden
+                >
+            </div>
+
+            <!-- Image Preview & Controls -->
+            <div class="scanner-preview" id="scannerPreview" hidden>
+                <div class="preview-media">
+                    <img id="previewImage" alt="Selected surplus food photograph preview">
+                </div>
+
+                <div class="preview-details">
+                    <p class="preview-filename" id="previewFilename"></p>
+                    <p class="preview-meta" id="previewMeta"></p>
+
+                    <label class="screening-toggle">
+                        <input type="checkbox" id="visualScreeningToggle" checked>
+                        <span>
+                            <strong>Include optional visual screening</strong>
+                            <small>Checks for visible concerns (mold-like growth, unusual discoloration, damaged packaging, or foreign objects) requiring manual inspection.</small>
+                        </span>
+                    </label>
+
+                    <div class="preview-buttons">
+                        <button type="button" class="scanner-btn" id="analyseFoodBtn">
+                            🔍 Analyse Food Image
+                        </button>
+                        <button type="button" class="secondary-button scanner-btn" id="replacePhotoBtn">
+                            Replace Image
+                        </button>
+                        <button type="button" class="danger-outline-btn scanner-btn" id="removePhotoBtn">
+                            Remove
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error / Notice Banner -->
+            <div class="scanner-alert" id="scannerError" role="alert" hidden>
+                <div class="scanner-alert-content">
+                    <strong id="scannerErrorTitle">Could not analyse image</strong>
+                    <p id="scannerErrorMessage"></p>
+                </div>
+                <button type="button" class="alert-dismiss" id="dismissScannerError" aria-label="Dismiss message">×</button>
+            </div>
+
+            <!-- Animated Loading State -->
+            <div class="scanner-loading" id="scannerLoading" aria-live="polite" hidden>
+                <div class="scanner-spinner" aria-hidden="true"></div>
+                <div>
+                    <strong>Analysing food photograph...</strong>
+                    <p>Identifying visible food items, category, and visual characteristics.</p>
+                </div>
+                <button type="button" class="secondary-button scanner-btn cancel-btn" id="cancelAnalysisBtn">
+                    Cancel
+                </button>
+            </div>
+
+            <!-- Recognition Results Panel -->
+            <div class="scanner-results" id="scannerResults" hidden>
+                <div class="results-header">
+                    <div>
+                        <h3 id="resultsHeading">Recognition Results</h3>
+                        <p class="results-timestamp" id="resultsTimestamp"></p>
+                    </div>
+                    <span class="category-chip" id="resultsCategoryChip"></span>
+                </div>
+
+                <!-- Uncertainty State (shown when food cannot be confidently identified) -->
+                <div class="uncertainty-box" id="uncertaintyBox" hidden>
+                    <strong>Unable to confidently identify food</strong>
+                    <p id="uncertaintyMessage"></p>
+                    <p class="uncertainty-hint">Please upload a clearer, well-lit photograph, or enter your donation details manually below.</p>
+                </div>
+
+                <!-- Structured Results Grid -->
+                <div class="results-grid" id="resultsGrid">
+                    <div class="results-photo-col">
+                        <img id="resultsImage" alt="Analysed surplus food photograph">
+                    </div>
+
+                    <div class="results-info-col">
+                        <div class="result-summary-block">
+                            <span class="result-label">Suggested Food Name</span>
+                            <p class="result-value-strong" id="resultsSuggestedName"></p>
+                        </div>
+
+                        <div class="result-summary-block">
+                            <span class="result-label">AI-Generated Description</span>
+                            <p class="result-value" id="resultsDescription"></p>
+                        </div>
+
+                        <div class="result-summary-block">
+                            <span class="result-label">Detected Food Items <em class="estimate-note">(confidence shown as model estimates)</em></span>
+                            <div class="detected-items-list" id="detectedItemsList"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Screening Observations -->
+                <div class="screening-panel" id="screeningPanel" hidden>
+                    <h4 id="screeningTitle">Visual Screening Observations</h4>
+                    <p id="screeningSubtitle"></p>
+                    <ul id="screeningObservationsList"></ul>
+                </div>
+
+                <!-- Mandatory Food Safety Disclaimer -->
+                <div class="safety-disclaimer" role="note">
+                    <strong>Important Food Safety Notice:</strong>
+                    <span id="safetyDisclaimerText">
+                        Visual recognition is an AI estimate only and cannot detect bacteria, pathogens, or chemical contamination. It never certifies food as safe to consume or approves/rejects donations. All food safety decisions must follow appropriate human inspection and food-handling procedures.
+                    </span>
+                </div>
+
+                <div class="results-actions">
+                    <button type="button" class="scanner-btn" id="useAiResultsBtn">
+                        ✓ Use AI Results
+                    </button>
+                    <button type="button" class="secondary-button scanner-btn" id="analyseAnotherBtn">
+                        Analyse Another Image
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- Camera Capture Modal (for desktop/webcam browsers) -->
+        <div class="camera-modal" id="cameraModal" role="dialog" aria-modal="true" aria-labelledby="cameraModalTitle" hidden>
+            <div class="camera-modal-content">
+                <div class="camera-modal-header">
+                    <h3 id="cameraModalTitle">Capture Food Photo</h3>
+                    <button type="button" class="alert-dismiss" id="closeCameraBtn" aria-label="Close camera">×</button>
+                </div>
+                <video id="cameraVideo" autoplay playsinline muted></video>
+                <p class="camera-error" id="cameraError" hidden></p>
+                <div class="camera-modal-actions">
+                    <button type="button" class="scanner-btn" id="snapPhotoBtn">Capture Photo</button>
+                    <button type="button" class="secondary-button scanner-btn" id="cancelCameraBtn">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+
         <!-- Post Surplus Food Section -->
-        <div class="dashboard-card">
+        <div class="dashboard-card" id="donationFormCard">
 
             <h2>🍱 Post Surplus Food</h2>
 
             <p>
                 Have extra food that can be redistributed?
-                Post the details below.
+                Review any AI-suggested fields and enter all remaining details manually below.
             </p>
 
+            <div class="form-status-banner" id="formStatusBanner" role="status" aria-live="polite" hidden></div>
+
+            <div class="ai-applied-banner" id="aiAppliedBanner" hidden>
+                <span>
+                    ✨ <strong>AI suggestions applied</strong> to Food Name, Category, and Description. Please review or edit them, and manually complete the required donation fields below.
+                </span>
+                <button type="button" class="alert-dismiss" id="clearAiBannerBtn" aria-label="Dismiss notice">×</button>
+            </div>
+
             <form id="foodForm">
-                <label>Food Photo (optional, AI will suggest name and category)</label>
-<input type="file" id="foodPhoto" accept="image/*">
-<p id="aiStatus"></p>
-                <label>Food Name</label>
+                <div class="form-section-heading">Food Details <small>(AI-assisted fields — always editable)</small></div>
+
+                <label for="foodName">Food Name <span class="ai-field-badge" id="foodNameAiBadge" hidden>AI-suggested</span></label>
                 <input
                     type="text"
                     id="foodName"
@@ -56,34 +247,51 @@
                     required
                 >
 
-                <label>Quantity</label>
+                <label for="category">Category <span class="ai-field-badge" id="categoryAiBadge" hidden>AI-suggested</span></label>
+                <select id="category" required>
+                    <option value="">Select category</option>
+                    <option value="Cooked meal">Cooked meal</option>
+                    <option value="Bakery">Bakery</option>
+                    <option value="Fruits &amp; vegetables">Fruits &amp; vegetables</option>
+                    <option value="Dairy">Dairy</option>
+                    <option value="Snacks">Snacks</option>
+                    <option value="Beverages">Beverages</option>
+                    <option value="Packaged food">Packaged food</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <label for="description">Description <span class="ai-field-badge" id="descriptionAiBadge" hidden>AI-suggested</span></label>
+                <textarea
+                    id="description"
+                    placeholder="Describe the food..."
+                    required
+                ></textarea>
+
+                <div class="form-section-heading manual-heading">Donation Details <small>(Must be entered or confirmed manually)</small></div>
+
+                <label for="quantity">Quantity / Number of Servings</label>
                 <input
                     type="number"
                     id="quantity"
-                    placeholder="Number of meals"
+                    placeholder="Number of meals / servings"
                     min="1"
                     required
                 >
-                <label>Category</label>
-<select id="category" required>
-    <option value="">Select category</option>
-    <option value="Cooked meal">Cooked meal</option>
-    <option value="Bakery">Bakery</option>
-    <option value="Fruits &amp; vegetables">Fruits &amp; vegetables</option>
-    <option value="Dairy">Dairy</option>
-    <option value="Snacks">Snacks</option>
-    <option value="Beverages">Beverages</option>
-    <option value="Other">Other</option>
-</select>
 
-                <label>Available Until</label>
+                <label for="preparedAt">Preparation Date &amp; Time <span class="optional-tag">(Optional)</span></label>
+                <input
+                    type="datetime-local"
+                    id="preparedAt"
+                >
+
+                <label for="availableUntil">Expiry / Recommended Consumption Deadline (Available Until)</label>
                 <input
                     type="time"
                     id="availableUntil"
                     required
                 >
 
-                <label>Pickup Location</label>
+                <label for="location">Pickup Location</label>
                 <input
                     type="text"
                     id="location"
@@ -91,11 +299,20 @@
                     required
                 >
 
-                <label>Description</label>
+                <label for="storageConditions">Storage Conditions <span class="optional-tag">(Optional)</span></label>
+                <select id="storageConditions">
+                    <option value="">Select storage conditions</option>
+                    <option value="Room temperature">Room temperature</option>
+                    <option value="Refrigerated">Refrigerated</option>
+                    <option value="Frozen">Frozen</option>
+                    <option value="Kept hot / insulated">Kept hot / insulated</option>
+                    <option value="Sealed dry storage">Sealed dry storage</option>
+                </select>
+
+                <label for="additionalInfo">Additional Food Information <span class="optional-tag">(Allergens, packaging, handling notes — optional)</span></label>
                 <textarea
-                    id="description"
-                    placeholder="Describe the food..."
-                    required
+                    id="additionalInfo"
+                    placeholder="Example: Contains dairy, packed in sealed food containers..."
                 ></textarea>
 
                 <button type="submit">
@@ -134,9 +351,8 @@
 </div>
 
 <script src="chatbot.js"></script>
-
-    <!-- JavaScript File -->
-    <script src="script.js"></script>
+<script src="foodScanner.js"></script>
+<script src="script.js"></script>
 
 </body>
 
