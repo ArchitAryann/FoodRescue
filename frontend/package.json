@@ -1,0 +1,10 @@
+{
+  "name": "foodrescue-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Multi-page HTML, CSS, and JavaScript user interface for FoodRescue.",
+  "scripts": {
+    "lint": "node --check services/script.js && node --check services/foodScanner.js && node --check services/chatbot.js",
+    "build": "node --check services/script.js && node --check services/foodScanner.js && node --check services/chatbot.js"
+  }
+}

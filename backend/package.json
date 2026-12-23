@@ -1,0 +1,17 @@
+{
+  "name": "foodrescue-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Express API and Gemini AI services for FoodRescue.",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "lint": "node --check server.js && node --check config/env.js && node --check config/database.js && node --check middleware/error.middleware.js && node --check validators/image.validator.js && node --check routes/ai.routes.js && node --check controllers/ai.controller.js && node --check services/gemini.service.js && node --check services/foodRecognition.service.js"
+  },
+  "dependencies": {
+    "@google/genai": "^2.4.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2"
+  }
+}

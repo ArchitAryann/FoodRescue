@@ -1,7 +1,8 @@
 const { GoogleGenAI } = require("@google/genai");
+const { GEMINI_MODEL, GEMINI_TIMEOUT_MS } = require("../config/env");
 
-const DEFAULT_MODEL = process.env.GEMINI_MODEL || "gemini-helium";
-const DEFAULT_TIMEOUT_MS = 25000;
+const DEFAULT_MODEL = GEMINI_MODEL;
+const DEFAULT_TIMEOUT_MS = GEMINI_TIMEOUT_MS;
 
 let cachedClient = null;
 let cachedApiKey = null;

@@ -433,7 +433,8 @@
     analyseFoodBtn.disabled = true;
 
     try {
-      const response = await fetch("/api/analyze-image", {
+      const apiBase = (window.FOODRESCUE_API_BASE || "").replace(/\/+$/, "");
+      const response = await fetch(apiBase + "/api/analyze-image", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

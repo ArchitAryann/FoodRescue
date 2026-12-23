@@ -1,15 +1,13 @@
-
 <!DOCTYPE html>
 <html>
 
 <head>
-    <title>FoodRescue - NGO Dashboard</title>
-    <link rel="stylesheet" href="style.css">
+    <title>FoodRescue - Volunteer Dashboard</title>
+    <link rel="stylesheet" href="/styles/style.css">
 </head>
 
 <body>
 
-    <!-- Navigation -->
     <nav class="navbar">
 
         <div class="logo">
@@ -24,25 +22,20 @@
     </nav>
 
 
-    <!-- NGO Dashboard -->
     <section class="dashboard">
 
-        <h1>NGO Dashboard</h1>
+        <h1>Volunteer Dashboard</h1>
 
         <p class="dashboard-subtitle">
-            Find available surplus food and help it reach
-            people who need it.
+            Help collect and deliver surplus food to NGOs.
         </p>
 
 
-        <!-- Available Food -->
-        <h2>🍱 Available Food</h2>
+        <h2>🚚 Available Pickups</h2>
 
-        <div id="ngoFoodList" class="food-list">
-
-            <p>No food is currently available.</p>
-
-        </div>
+<div id="volunteerPickupList" class="food-list">
+    <p>No pickups are currently available.</p>
+</div>
 
     </section>
 <button id="chatToggle" class="chat-toggle">💬</button>
@@ -56,11 +49,9 @@
     </form>
 </div>
 
-<script src="chatbot.js"></script>
+<script src="/services/chatbot.js"></script>
 
-    <!-- JavaScript -->
-    <script src="script.js"></script>
-
+<script src="/services/script.js"></script>
 </body>
 
 </html>
